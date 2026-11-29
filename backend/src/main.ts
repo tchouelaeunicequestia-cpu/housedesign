@@ -1,4 +1,6 @@
 import { NestFactory } from '@nestjs/core';
+import { ValidationPipe } from '@nestjs/common';
+import { rateLimit } from './common/rate-limit';
 import { AppModule } from './app.module';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
@@ -6,6 +8,19 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Behind one reverse proxy (Nginx, Railway): use the real client IP and protocol
+  app.set('trust proxy', 1);
+
+  // Enforce the DTO rules and drop unknown fields
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+
+  // Limit repeated login, booking and offer requests
+  const fifteenMinutes = 15 * 60 * 1000;
+  app.use('/api/auth/login', rateLimit(10, fifteenMinutes));
+  app.use('/api/user/register', rateLimit(5, fifteenMinutes));
+  app.use('/api/appointment', rateLimit(10, fifteenMinutes));
+  app.use(/^\/api\/asset\/[^/]+\/offer\/?$/i, rateLimit(10, fifteenMinutes));
 
   // Redirect root URL (/) directly to Swagger UI (/api/docs)
   app.use((req, res, next) => {
@@ -23,16 +38,12 @@ async function bootstrap() {
     prefix: '/uploads',
   });
 
-  // Enable CORS for allowed client domains
-  app.enableCors({
-    origin: [
-      'https://housedesign-production.up.railway.app',
-      'https://housedesign-production-f3bd.up.railway.app',
-      'http://localhost:3000',
-      'http://localhost:3001',
-    ],
-    credentials: true,
-  });
+  // Enable CORS for the domains listed in CORS_ORIGINS (comma-separated)
+  const origins = (process.env.CORS_ORIGINS || 'http://localhost:3000,http://localhost:3001')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+  app.enableCors({ origin: origins, credentials: true });
 
   // Swagger API Documentation Setup
   const config = new DocumentBuilder()

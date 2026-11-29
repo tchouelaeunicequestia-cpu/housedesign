@@ -31,7 +31,7 @@ export class AssetService {
 
   async findAll(): Promise<Asset[]> {
     return await this.assetRepository.find({
-      relations: { project: true, offers: true },
+      relations: { project: true },
       order: { createdAt: 'DESC' },
     });
   }
@@ -39,7 +39,7 @@ export class AssetService {
   async findOne(id: string): Promise<Asset> {
     const asset = await this.assetRepository.findOne({
       where: { id },
-      relations: { project: true, offers: true },
+      relations: { project: true },
     });
 
     if (!asset) {

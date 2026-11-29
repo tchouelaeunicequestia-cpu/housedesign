@@ -127,7 +127,7 @@ export default function AdminProfilePage() {
             <div className="flex items-center gap-6 pb-6 border-b border-slate-200">
               <div className="w-24 h-24 rounded-2xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center shadow-inner shrink-0">
                 {photoUrl ? (
-                  <img src={photoUrl.startsWith('http') ? photoUrl : `http://localhost:3000${photoUrl}`} alt="Engineer" className="w-full h-full object-cover" />
+                  <img src={photoUrl.startsWith('http') ? photoUrl : `${(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000').replace(/\/api$/, '')}${photoUrl}`} alt="Engineer" className="w-full h-full object-cover" />
                 ) : (
                   <User className="w-10 h-10 text-slate-600" />
                 )}
