@@ -7,6 +7,7 @@ import { MailerModule } from '@nestjs-modules/mailer';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { buildTypeOrmOptions } from './config/typeorm.config';
 
 import { AppointmentModule } from './appointment/appointment.module';
 import { AssetModule } from './asset/asset.module';
@@ -15,7 +16,6 @@ import { EngineerProfileModule } from './engineer-profile/engineer-profile.modul
 import { MediaModule } from './media/media.module';
 import { ProjectModule } from './project/project.module';
 import { UserModule } from './user/user.module';
-// import { AiAgentModule } from './ai-agent/ai-agent.module'; // Will create this next
 import { AiAgentModule } from './ai-agent/ai-agent.module';
 
 @Module({
@@ -24,13 +24,7 @@ import { AiAgentModule } from './ai-agent/ai-agent.module';
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        url: configService.get<string>('DATABASE_URL'),
-        autoLoadEntities: true,
-        synchronize: true,
-        ssl: { rejectUnauthorized: false },
-      }),
+      useFactory: buildTypeOrmOptions,
     }),
     ScheduleModule.forRoot(),
     EventEmitterModule.forRoot(),
@@ -41,7 +35,7 @@ import { AiAgentModule } from './ai-agent/ai-agent.module';
         transport: {
           host: configService.get<string>('SMTP_HOST'),
           port: configService.get<number>('SMTP_PORT'),
-          secure: configService.get<boolean>('SMTP_SECURE', false),
+          secure: configService.get<string>('SMTP_SECURE') === 'true',
           auth: {
             user: configService.get<string>('SMTP_USER'),
             pass: configService.get<string>('SMTP_PASS'),

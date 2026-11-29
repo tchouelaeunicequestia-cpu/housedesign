@@ -3,7 +3,6 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { OnEvent } from '@nestjs/event-emitter';
 import { MailerService } from '@nestjs-modules/mailer';
 import { ConfigService } from '@nestjs/config';
-import OpenAI from 'openai';
 import { UserService } from '../user/user.service';
 import { AssetService } from '../asset/asset.service';
 import { AssetCategory, AssetStatus } from '../asset/entities/asset.entity';
@@ -11,7 +10,7 @@ import { AssetCategory, AssetStatus } from '../asset/entities/asset.entity';
 @Injectable()
 export class AiAgentService {
   private readonly logger = new Logger(AiAgentService.name);
-  private readonly openai: OpenAI | null;
+  private readonly apiKey: string | undefined;
 
   constructor(
     private readonly mailerService: MailerService,
@@ -19,33 +18,58 @@ export class AiAgentService {
     private readonly assetService: AssetService,
     private readonly configService: ConfigService,
   ) {
-    const apiKey = this.configService.get<string>('OPENAI_API_KEY')?.trim();
-    this.openai = apiKey && apiKey !== 'dummy-key' ? new OpenAI({ apiKey }) : null;
+    this.apiKey = this.configService.get<string>('ANTHROPIC_API_KEY')?.trim();
 
-    if (!this.openai) {
+    if (!this.apiKey) {
       this.logger.warn(
-        'OpenAI integration is disabled. Set a valid OPENAI_API_KEY to enable AI routines.',
+        'Claude integration is disabled. Set ANTHROPIC_API_KEY to enable AI routines.',
       );
     }
+  }
+
+  private async askClaude(system: string, prompt: string): Promise<string> {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': this.apiKey as string,
+        'anthropic-version': '2023-06-01',
+      },
+      body: JSON.stringify({
+        model: this.configService.get<string>('ANTHROPIC_MODEL') || 'claude-haiku-5-5',
+        max_tokens: 1024,
+        system,
+        messages: [{ role: 'user', content: prompt }],
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Claude API error ${response.status}: ${await response.text()}`);
+    }
+
+    const data = (await response.json()) as {
+      content: { type: string; text?: string }[];
+    };
+    return data.content
+      .filter((block) => block.type === 'text')
+      .map((block) => block.text ?? '')
+      .join('')
+      .trim();
   }
 
   // 1. Daily Routine: Generate Industry Tip & Email Users
   @Cron(CronExpression.EVERY_DAY_AT_9AM)
   async generateDailyIndustryTip() {
-    if (!this.openai) return;
+    if (!this.apiKey) return;
 
     this.logger.log('Running daily AI agent routine to generate industry tip...');
     
     try {
-      const response = await this.openai.chat.completions.create({
-        model: 'gpt-3.5-turbo', // or gpt-4
-        messages: [
-          { role: 'system', content: 'You are an expert civil engineer and architect.' },
-          { role: 'user', content: 'Write a short (2-3 paragraphs) insightful tip or news piece about modern sustainable civil engineering or home design. Include a catchy title.' }
-        ],
-      });
-
-      const content = response.choices[0].message.content || '';
+      const content = await this.askClaude(
+        'You are an expert civil engineer and architect.',
+        'Write a short (2-3 paragraphs) insightful tip or news-style piece about modern sustainable civil engineering or home design. Do not invent news, figures or events. Put a catchy title alone on the first line. Use plain text without Markdown.',
+      );
       if (!content) return;
 
       // Split first line (title) from the rest (description)
@@ -75,21 +99,17 @@ export class AiAgentService {
   // 2. Immediate Reaction: When a project is completed
   @OnEvent('project.completed')
   async handleProjectCompletedEvent(payload: { projectId: string; projectTitle: string; notes: string }) {
-    if (!this.openai) return;
+    if (!this.apiKey) return;
 
     this.logger.log(`Handling project.completed event for project ${payload.projectId}...`);
     
     try {
       // Ask AI to summarize the notes into a public-facing asset
-      const response = await this.openai.chat.completions.create({
-        model: 'gpt-3.5-turbo',
-        messages: [
-          { role: 'system', content: 'You are an expert technical writer for civil engineering.' },
-          { role: 'user', content: `Summarize these project completion notes into a polished 2-paragraph public showcase description for our marketplace. Project Title: ${payload.projectTitle}. Notes: ${payload.notes}` }
-        ],
-      });
-
-      const summary = response.choices[0].message.content || '';
+      const summary = await this.askClaude(
+        'You are an expert technical writer for civil engineering. Use only the facts provided. Use plain text without Markdown.',
+        `Summarize these project completion notes into a polished 2-paragraph public showcase description for our marketplace. Project Title: ${payload.projectTitle}. Notes: ${payload.notes}`,
+      );
+      if (!summary) return;
 
       // Create an asset connected to the project
       const asset = await this.assetService.create({
