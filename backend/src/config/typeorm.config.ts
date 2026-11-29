@@ -8,7 +8,7 @@ export function buildTypeOrmOptions(
 
   if (!databaseUrl) {
     throw new Error(
-      'DATABASE_URL is not set. Create a .env file with your Neon connection string.',
+      'DATABASE_URL is not set. Create a .env file with your PostgreSQL connection string.',
     );
   }
 
@@ -16,9 +16,15 @@ export function buildTypeOrmOptions(
     type: 'postgres',
     url: databaseUrl,
     autoLoadEntities: true,
-    synchronize: true,
-    ssl: {
-      rejectUnauthorized: false,
-    },
+    // Never enable in production: it can alter or delete data.
+    synchronize: configService.get<string>('DB_SYNCHRONIZE') === 'true',
+    // DB_SSL=false for PostgreSQL on the same server; true for a remote database.
+    ssl:
+      configService.get<string>('DB_SSL') === 'true'
+        ? {
+            rejectUnauthorized:
+              configService.get<string>('DB_SSL_REJECT_UNAUTHORIZED') !== 'false',
+          }
+        : false,
   };
 }

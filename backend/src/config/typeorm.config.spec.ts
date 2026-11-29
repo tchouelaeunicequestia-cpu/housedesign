@@ -8,7 +8,7 @@ describe('buildTypeOrmOptions', () => {
     } as unknown as ConfigService;
 
     expect(() => buildTypeOrmOptions(configService)).toThrow(
-      'DATABASE_URL is not set. Create a .env file with your Neon connection string.',
+      'DATABASE_URL is not set. Create a .env file with your PostgreSQL connection string.',
     );
   });
 
@@ -19,7 +19,7 @@ describe('buildTypeOrmOptions', () => {
           return 'postgres://user:password@ep-test.us-east-2.aws.neon.tech/neondb?sslmode=require';
         }
 
-        return undefined;
+        return key === 'DB_SSL' ? 'true' : undefined;
       }),
     } as unknown as ConfigService;
 
@@ -27,6 +27,7 @@ describe('buildTypeOrmOptions', () => {
 
     expect(options.type).toBe('postgres');
     expect(options.url).toContain('neon.tech');
-    expect(options.ssl).toEqual({ rejectUnauthorized: false });
+    expect(options.ssl).toEqual({ rejectUnauthorized: true });
+    expect(options.synchronize).toBe(false);
   });
 });

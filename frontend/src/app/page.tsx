@@ -6,6 +6,7 @@ import { getTranslator } from '@/lib/translations';
 import { MapPin, Phone, Mail, Calendar, ArrowRight, Building2, Wrench, ShieldCheck, Loader2 } from 'lucide-react';
 import GoogleTranslate from '@/components/GoogleTranslate';
 import api from '@/lib/api';
+import HeroVideoBackground from '@/components/HeroVideoBackground';
 import { toast } from 'sonner';
 
 export default function Home() {
@@ -83,8 +84,9 @@ export default function Home() {
         </header>
 
         {/* Hero Section */}
-        <section className="bg-gradient-to-b from-blue-50 to-white text-slate-900 py-20 px-6 text-center border-b border-slate-200">
-          <div className="max-w-3xl mx-auto">
+        <section className="relative overflow-hidden bg-gradient-to-b from-blue-50 to-white text-slate-900 py-20 px-6 text-center border-b border-slate-200">
+          <HeroVideoBackground />
+          <div className="relative max-w-3xl mx-auto bg-white/85 rounded-2xl p-6 md:p-10">
             <span className="text-blue-700 text-xs uppercase tracking-widest font-bold bg-blue-50 border border-blue-200 px-3.5 py-1.5 rounded-full inline-block mb-4">
               {t('hero.eyebrow')}
             </span>
@@ -328,9 +330,6 @@ export default function Home() {
       {/* Footer */}
       <footer className="bg-slate-50 border-t border-slate-200 py-8 text-center text-xs text-slate-500">
         <p>{t('footer.copyright', { year: new Date().getFullYear() })}</p>
-        <Link href="/login" className="inline-block mt-3 text-[11px] text-slate-400 hover:text-blue-700 transition-colors">
-          {t('nav.engineerLogin')}
-        </Link>
       </footer>
     </div>
   );
