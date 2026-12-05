@@ -8,6 +8,14 @@ import { Building, Wrench, MapPin, FileText, Send, Eye, ChevronLeft, ChevronRigh
 import GoogleTranslate from '@/components/GoogleTranslate';
 import api from '@/lib/api';
 import { toast } from 'sonner';
+import dynamic from 'next/dynamic';
+import { googleMapsUrl, hasLocation } from '@/lib/location';
+
+// Leaflet only works in the browser
+const PublicAssetsMap = dynamic(() => import('@/components/PublicAssetsMap'), {
+  ssr: false,
+  loading: () => <div className="h-[500px] w-full rounded-2xl border border-slate-200 bg-slate-100" />,
+});
 
 export default function MarketplacePage() {
   const t = getTranslator('MarketplacePage');
@@ -49,6 +57,8 @@ export default function MarketplacePage() {
     const matchesCategory = filterCategory === 'All' || asset.category === filterCategory;
     return matchesSearch && matchesCategory;
   });
+
+  const locatedAssets = (filteredAssets || []).filter(hasLocation);
 
   const handleOfferSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -212,13 +222,20 @@ export default function MarketplacePage() {
 
           {/* View Mode Switcher */}
           {viewMode === 'map' ? (
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 h-[500px] flex flex-col items-center justify-center relative overflow-hidden shadow-xl">
-              <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:16px_16px]"></div>
-              <MapPin className="w-12 h-12 text-blue-700 animate-bounce mb-3" />
-              <h4 className="text-lg font-bold text-slate-900">{t('map.title')}</h4>
-              <p className="text-sm text-slate-600 text-center max-w-md mt-1">
-                {t('map.description', { count: filteredAssets?.length || 0 })}
+            <div className="space-y-3">
+              <p className="text-sm text-slate-600">
+                {locatedAssets.length > 0
+                  ? t('map.description', { count: locatedAssets.length })
+                  : t('map.noLocated')}
               </p>
+              <PublicAssetsMap
+                assets={locatedAssets}
+                labels={{ offer: t('makeOffer'), maps: t('viewOnMaps') }}
+                onOffer={(id) => {
+                  const asset = assets?.find((x: any) => x.id === id);
+                  if (asset) setSelectedAssetForOffer(asset);
+                }}
+              />
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -275,6 +292,19 @@ export default function MarketplacePage() {
 
                         <h4 className="text-xl font-bold text-slate-900 mb-2">{asset.title}</h4>
                         <p className="text-slate-600 text-sm leading-relaxed mb-4">{asset.description}</p>
+                        {hasLocation(asset) && (
+                          <div className="mb-4 text-xs">
+                            {asset.locationName && <p className="text-slate-700 mb-1">{asset.locationName}</p>}
+                            <a
+                              href={googleMapsUrl(asset.latitude, asset.longitude)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 font-medium text-blue-700 hover:underline"
+                            >
+                              <MapPin className="w-3.5 h-3.5" /> {t('viewOnMaps')}
+                            </a>
+                          </div>
+                        )}
                       </div>
                     </div>
 

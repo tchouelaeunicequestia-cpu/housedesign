@@ -47,9 +47,16 @@ CREATE TABLE assets (
   status          assets_status_enum NOT NULL DEFAULT 'available',
   "mediaUrls"     text,
   "documentUrls"  text,
+  latitude        double precision,
+  longitude       double precision,
+  "locationName"  varchar(200),
   "projectId"     integer REFERENCES project(id) ON DELETE SET NULL,
   "createdAt"     timestamp NOT NULL DEFAULT now(),
-  "updatedAt"     timestamp NOT NULL DEFAULT now()
+  "updatedAt"     timestamp NOT NULL DEFAULT now(),
+  CONSTRAINT assets_location_check CHECK (
+    (latitude IS NULL AND longitude IS NULL)
+    OR (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180)
+  )
 );
 
 CREATE TABLE offers (

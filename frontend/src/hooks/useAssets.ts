@@ -10,6 +10,9 @@ export interface Asset {
   status: 'available' | 'pending' | 'sold';
   mediaUrls?: string[];
   documentUrls?: string[];
+  latitude?: number | null;
+  longitude?: number | null;
+  locationName?: string | null;
   createdAt: string;
 }
 

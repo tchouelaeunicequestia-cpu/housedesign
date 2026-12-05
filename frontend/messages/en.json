@@ -259,7 +259,15 @@
       "images": "Listing Images / Renders (Batch)",
       "documents": "Blueprints / Specs (PDF/DOC)",
       "submitting": "Uploading & Creating...",
-      "submitButton": "Publish Asset"
+      "submitButton": "Publish Asset",
+      "location": "Location on the map (optional)",
+      "locationHelp": "Click the map or drag the pin. You can also type coordinates copied from Google Maps (right-click a spot).",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "locationName": "Place name (shown to visitors)",
+      "locationNamePlaceholder": "e.g. Ngousso, Yaoundé",
+      "clearLocation": "Remove location",
+      "locationInvalid": "Enter both a valid latitude (-90 to 90) and longitude (-180 to 180), or leave both empty."
     },
     "editModal": {
       "title": "Edit Marketplace Asset",
@@ -360,8 +368,10 @@
     "noResults": "No assets found in the marketplace database.",
     "map": {
       "title": "Interactive Regional Spatial Map",
-      "description": "Displaying geographic coordinates and survey sectors for {count} active land plots and structural sites."
+      "description": "Displaying geographic coordinates and survey sectors for {count} active land plots and structural sites.",
+      "noLocated": "None of these assets has a map location yet."
     },
+    "viewOnMaps": "View on Google Maps",
     "askingPrice": "Asking Price",
     "viewDocs": "View Docs",
     "makeOffer": "Make an Offer / Schedule Visit",
