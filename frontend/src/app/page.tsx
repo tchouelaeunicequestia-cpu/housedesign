@@ -44,7 +44,13 @@ export default function Home() {
       setNotes('');
     } catch (error: any) {
       console.error('Failed to book appointment:', error);
-      toast.error(t('rendezvous.errorAlert'));
+      const apiMessage = error?.response?.data?.message;
+      const status = error?.response?.status;
+      toast.error(
+        (status === 409 || status === 400) && typeof apiMessage === 'string'
+          ? apiMessage
+          : t('rendezvous.errorAlert'),
+      );
     } finally {
       setIsSubmitting(false);
     }
