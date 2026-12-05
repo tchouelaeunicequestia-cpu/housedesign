@@ -54,8 +54,8 @@ CREATE TABLE assets (
   "createdAt"     timestamp NOT NULL DEFAULT now(),
   "updatedAt"     timestamp NOT NULL DEFAULT now(),
   CONSTRAINT assets_location_check CHECK (
-    (latitude IS NULL AND longitude IS NULL)
-    OR (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180)
+    (latitude IS NULL) = (longitude IS NULL)
+    AND (latitude IS NULL OR (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180))
   )
 );
 

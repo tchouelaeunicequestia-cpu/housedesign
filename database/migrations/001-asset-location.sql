@@ -8,7 +8,7 @@ ALTER TABLE assets ADD COLUMN IF NOT EXISTS longitude double precision;
 ALTER TABLE assets ADD COLUMN IF NOT EXISTS "locationName" varchar(200);
 ALTER TABLE assets DROP CONSTRAINT IF EXISTS assets_location_check;
 ALTER TABLE assets ADD CONSTRAINT assets_location_check CHECK (
-  (latitude IS NULL AND longitude IS NULL)
-  OR (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180)
+  (latitude IS NULL) = (longitude IS NULL)
+  AND (latitude IS NULL OR (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180))
 );
 COMMIT;
