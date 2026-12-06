@@ -3,19 +3,17 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 @Injectable()
 export class MediaService {
   /**
-   * Generates a web-accessible URL for an uploaded file
+   * Returns the path of an uploaded file (host and protocol are no longer stored)
    * @param file The uploaded file object from Multer
-   * @param host The host domain (e.g., localhost:3000 or your Railway domain)
-   * @param protocol The protocol (http or https)
    */
-  handleSingleUpload(file: Express.Multer.File, host: string, protocol: string): { url: string; originalName: string; size: number } {
+  handleSingleUpload(file: Express.Multer.File, _host?: string, _protocol?: string): { url: string; originalName: string; size: number } {
     if (!file) {
       throw new BadRequestException('No file uploaded or file type is invalid.');
     }
 
-    // Standardize URL formatting regardless of local or production environments
-    const cleanHost = host.replace(/\/$/, '');
-    const fileUrl = `${protocol}://${cleanHost}/uploads/${file.filename}`;
+    // Relative URL, so stored links keep working when the domain changes.
+    // The frontend adds the API address when it displays the file.
+    const fileUrl = `/uploads/${file.filename}`;
 
     return {
       url: fileUrl,
@@ -27,11 +25,11 @@ export class MediaService {
   /**
    * Generates web-accessible URLs for multiple uploaded files
    */
-  handleMultipleUploads(files: Express.Multer.File[], host: string, protocol: string): { url: string; originalName: string; size: number }[] {
+  handleMultipleUploads(files: Express.Multer.File[], _host?: string, _protocol?: string): { url: string; originalName: string; size: number }[] {
     if (!files || files.length === 0) {
       throw new BadRequestException('No files uploaded.');
     }
 
-    return files.map((file) => this.handleSingleUpload(file, host, protocol));
+    return files.map((file) => this.handleSingleUpload(file));
   }
 }
