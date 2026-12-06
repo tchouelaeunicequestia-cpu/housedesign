@@ -1,4 +1,4 @@
-import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { AssetCategory, AssetStatus } from '../entities/asset.entity';
 import { OfferStatus } from '../entities/offer.entity';
 
@@ -36,6 +36,23 @@ export class CreateAssetDto {
   @IsString()
   @IsOptional()
   projectId?: string;
+
+  @IsNumber({ allowNaN: false, allowInfinity: false })
+  @Min(-90)
+  @Max(90)
+  @IsOptional()
+  latitude?: number | null;
+
+  @IsNumber({ allowNaN: false, allowInfinity: false })
+  @Min(-180)
+  @Max(180)
+  @IsOptional()
+  longitude?: number | null;
+
+  @IsString()
+  @MaxLength(200)
+  @IsOptional()
+  locationName?: string | null;
 }
 
 export class UpdateAssetDto {
@@ -72,6 +89,23 @@ export class UpdateAssetDto {
   @IsString()
   @IsOptional()
   projectId?: string;
+
+  @IsNumber({ allowNaN: false, allowInfinity: false })
+  @Min(-90)
+  @Max(90)
+  @IsOptional()
+  latitude?: number | null;
+
+  @IsNumber({ allowNaN: false, allowInfinity: false })
+  @Min(-180)
+  @Max(180)
+  @IsOptional()
+  longitude?: number | null;
+
+  @IsString()
+  @MaxLength(200)
+  @IsOptional()
+  locationName?: string | null;
 }
 
 export class CreateOfferDto {

@@ -1,6 +1,7 @@
 import { Repository } from 'typeorm';
 
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -19,7 +20,15 @@ export class AssetService {
     private readonly offerRepository: Repository<Offer>,
   ) {}
 
+  /** Latitude and longitude only make sense together. */
+  private assertLocation(lat?: number | null, lng?: number | null): void {
+    if ((lat == null) !== (lng == null)) {
+      throw new BadRequestException('Latitude and longitude must be provided together.');
+    }
+  }
+
   async create(createAssetDto: CreateAssetDto): Promise<Asset> {
+    this.assertLocation(createAssetDto.latitude, createAssetDto.longitude);
     const asset = this.assetRepository.create(createAssetDto);
 
     if (createAssetDto.projectId) {
@@ -55,6 +64,10 @@ export class AssetService {
       throw new NotFoundException(`Asset with ID "${id}" not found`);
     }
 
+    this.assertLocation(
+      updateAssetDto.latitude !== undefined ? updateAssetDto.latitude : asset.latitude,
+      updateAssetDto.longitude !== undefined ? updateAssetDto.longitude : asset.longitude,
+    );
     Object.assign(asset, updateAssetDto);
 
     if (updateAssetDto.projectId) {

@@ -59,6 +59,15 @@ export class Asset {
   @Column('simple-array', { nullable: true })
   documentUrls?: string[];
 
+  @Column({ type: 'double precision', nullable: true })
+  latitude?: number | null;
+
+  @Column({ type: 'double precision', nullable: true })
+  longitude?: number | null;
+
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  locationName?: string | null;
+
   @ManyToOne(() => Project, (project) => project.assets, {
     nullable: true,
     onDelete: 'SET NULL',
