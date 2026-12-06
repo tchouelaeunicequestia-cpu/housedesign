@@ -335,7 +335,17 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="bg-slate-50 border-t border-slate-200 py-8 text-center text-xs text-slate-500">
-        <p>{t('footer.copyright', { year: new Date().getFullYear() })}</p>
+        <p>
+          {t('footer.copyright', { year: new Date().getFullYear() })}
+          {/* Hidden engineer login: looks like plain text, no visible button */}
+          <Link
+            href="/login"
+            aria-label="Engineer login"
+            className="ml-1 text-slate-500 hover:text-slate-500 cursor-default select-none"
+          >
+            ·
+          </Link>
+        </p>
       </footer>
     </div>
   );
