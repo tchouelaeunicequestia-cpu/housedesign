@@ -1,5 +1,6 @@
 'use client';
 
+import { getMediaUrl } from '@/lib/media';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { getTranslator } from '@/lib/translations';
@@ -81,7 +82,7 @@ export default function AboutPage() {
             <div className="flex flex-col items-center text-center space-y-4 lg:border-r lg:border-slate-200 lg:pr-10">
               <div className="w-40 h-40 rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-inner flex items-center justify-center">
                 {profile?.photoUrl ? (
-                  <img src={profile.photoUrl} alt={profile.name} className="w-full h-full object-cover" />
+                  <img src={getMediaUrl(profile.photoUrl)} alt={profile.name} className="w-full h-full object-cover" />
                 ) : (
                   <User className="w-16 h-16 text-slate-600" />
                 )}

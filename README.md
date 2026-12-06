@@ -1,99 +1,63 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# HOUSEDESIGN
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Website and project portfolio for HOUSEDESIGN: an engineer's public profile, portfolio, appointment booking and a marketplace for house designs, land, materials and tools.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+- `backend/` - NestJS API (TypeORM, PostgreSQL, JWT login for the engineer/admin)
+- `frontend/` - Next.js website
+- `database/` - SQL to create the database and tables, plus `migrations/`
+- `deploy/` - scripts that update the VPS automatically from GitHub
+- `docs/DEPLOY.md` - how to install and operate it on a server
 
-## Description
+## Run it on your computer
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
+You need Node.js 22 and PostgreSQL.
 
 ```bash
-$ npm install
+# 1. Database (asks you to choose a password for the app user)
+sudo -u postgres psql -f database/create-database.sql
+psql -h 127.0.0.1 -U housedesign_app -d housedesign -v ON_ERROR_STOP=1 -f database/schema.sql
+
+# 2. Backend (http://localhost:3000, API docs at /api/docs)
+cd backend
+cp .env.example .env        # then edit it: DATABASE_URL, JWT_SECRET (see below)
+npm ci
+ADMIN_DEFAULT_EMAIL=you@example.com ADMIN_DEFAULT_PASSWORD='a-long-password' npm run seed
+npm run start:dev
+
+# 3. Frontend (http://localhost:3001)
+cd ../frontend
+echo 'NEXT_PUBLIC_API_URL=http://localhost:3000' > .env.local
+npm ci
+npm run dev
 ```
 
-## Compile and run the project
+`JWT_SECRET` must be a random string of at least 32 characters: `openssl rand -hex 32`. The backend refuses to start without it.
 
-```bash
-# development
-$ npm run start
+## Settings (backend/.env)
 
-# watch mode
-$ npm run start:dev
+`backend/.env.example` lists every setting with comments. The important ones:
 
-# production mode
-$ npm run start:prod
-```
+| Setting | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection |
+| `JWT_SECRET` | Signs admin logins - keep it secret |
+| `CORS_ORIGINS` | Website addresses allowed to call the API |
+| `ALLOW_REGISTRATION` | Keep `false`; admin accounts are created with the seed script or in the database |
+| `SMTP_*`, `ENGINEER_NOTIFY_EMAIL` | Email for appointments |
+| `ANTHROPIC_API_KEY` | Optional. Switches on the AI agent, which publishes content **without approval** |
 
-## Run tests
+Never commit `.env` files. The frontend needs `NEXT_PUBLIC_API_URL` **when it is built**.
 
-```bash
-# unit tests
-$ npm run test
+## Changing the database
 
-# e2e tests
-$ npm run test:e2e
+`database/schema.sql` creates a new database. For an existing one, add an idempotent file to `database/migrations/` (name it `002-...sql`, `003-...sql`, and so on). The deploy script applies new files automatically, once each, and records them in a `schema_migrations` table. Migrations should only add things, so the previous version keeps working if a deploy has to be rolled back.
 
-# test coverage
-$ npm run test:cov
-```
+## Deploying
 
-## Deployment
+See [docs/DEPLOY.md](docs/DEPLOY.md). Short version: after the one-time setup, merging into `main` updates the server within about 5 minutes, and a version that does not start is rolled back automatically.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## Security notes
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$npx tree-node-cli -L 3 -I "node_modules|.git|.next|dist"
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- Anyone who can push to `main` can run code on the server. Turn on two-factor authentication for every GitHub account with access and protect the `main` branch (require a pull request).
+- The repository is public: never put keys, passwords, client data or private files in it.
+- Without HTTPS, passwords travel unencrypted. Use a domain and HTTPS before real use.
