@@ -101,7 +101,7 @@ fi
 rel="$ROOT/releases/$(date -u +%Y%m%d-%H%M%S)-${remote:0:7}"
 log "Deploying ${remote:0:7} ..."
 as_user git clone -q --depth 1 --branch "$BRANCH" "$REPO_URL" "$rel" || fail "git clone"
-sha="$(git -C "$rel" rev-parse HEAD)"
+sha="$(as_user git -C "$rel" rev-parse HEAD)" || fail "git rev-parse"
 
 # Files that must survive between versions live in shared/
 as_user ln -s "$ROOT/shared/backend.env" "$rel/backend/.env"
