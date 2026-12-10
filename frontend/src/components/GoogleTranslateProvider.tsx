@@ -143,7 +143,11 @@ export default function GoogleTranslateProvider({ children }: { children: React.
   return (
     <GoogleTranslateContext.Provider value={{ language, languages, isReady, hasError, setLanguage }}>
       {children}
-      <div id="google_translate_element" aria-hidden="true" />
+      <div
+        id="google_translate_element"
+        aria-hidden="true"
+        style={{ position: 'absolute', left: '-9999px', top: 0, width: 1, height: 1, overflow: 'hidden' }}
+      />
     </GoogleTranslateContext.Provider>
   );
 }
