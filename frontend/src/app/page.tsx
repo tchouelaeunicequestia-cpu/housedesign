@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getTranslator } from '@/lib/translations';
 import { MapPin, Phone, Mail, Calendar, ArrowRight, Building2, Wrench, ShieldCheck, Loader2 } from 'lucide-react';
@@ -9,8 +9,40 @@ import api from '@/lib/api';
 import HeroVideoBackground from '@/components/HeroVideoBackground';
 import { toast } from 'sonner';
 
+interface PublicProfile {
+  name?: string;
+  title?: string;
+  contactPhone?: string | null;
+  contactEmail?: string | null;
+  contactLocation?: string | null;
+  facebookUrl?: string | null;
+  tiktokUrl?: string | null;
+  instagramUrl?: string | null;
+}
+
+// Shows "facebook.com/housedesign" instead of the full address; only http(s) links are used
+function socialLabel(url: string): string {
+  return url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+}
+function isWebUrl(url?: string | null): url is string {
+  return !!url && /^https?:\/\//i.test(url);
+}
+
 export default function Home() {
   const t = getTranslator('HomePage');
+
+  // Contact details and social links are edited by the engineer in the admin area
+  const [profile, setProfile] = useState<PublicProfile | null>(null);
+  useEffect(() => {
+    api.get('/engineer-profile')
+      .then((res) => setProfile(res.data || null))
+      .catch((err) => console.error('Failed to load profile:', err));
+  }, []);
+  const socials = [
+    { name: 'Facebook', url: profile?.facebookUrl },
+    { name: 'TikTok', url: profile?.tiktokUrl },
+    { name: 'Instagram', url: profile?.instagramUrl },
+  ].filter((n) => isWebUrl(n.url));
 
   // Appointment Form State
   const [name, setName] = useState('');
@@ -265,48 +297,57 @@ export default function Home() {
               <span className="text-red-500 text-xs uppercase tracking-widest font-bold bg-red-50 border border-red-200 px-3.5 py-1.5 rounded-full inline-block mb-3">
                 {t('contact.eyebrow')}
               </span>
-              <h3 className="text-2xl md:text-3xl font-bold text-slate-900 mb-4">{t('contact.title')}</h3>
+              <h3 className="text-2xl md:text-3xl font-bold text-slate-900 mb-1">{profile?.name || t('contact.title')}</h3>
+              {profile?.title && <p className="text-sm font-semibold text-blue-700 mb-4">{profile.title}</p>}
               <p className="text-slate-600 text-sm leading-relaxed mb-6">
                 {t('contact.description')}
               </p>
 
               <div className="space-y-4 text-sm text-slate-700">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-blue-700">
-                    <MapPin className="w-5 h-5" />
+                {profile?.contactLocation && (
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-blue-700">
+                      <MapPin className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500 uppercase tracking-wider font-semibold">{t('contact.locationLabel')}</p>
+                      <a
+                        href={`https://maps.google.com/?q=${encodeURIComponent(profile.contactLocation)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-slate-900 hover:text-blue-700 transition-colors"
+                      >
+                        {profile.contactLocation}
+                      </a>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs text-slate-500 uppercase tracking-wider font-semibold">{t('contact.locationLabel')}</p>
-                    <a
-                      href="https://maps.google.com/?q=WG3W%2B2F4+Rte+de+Ngousso+Yaounde"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-medium text-slate-900 hover:text-blue-700 transition-colors"
-                    >
-                      Yaoundé, Centre Region, Cameroon
-                    </a>
-                  </div>
-                </div>
+                )}
 
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-blue-700">
-                    <Phone className="w-5 h-5" />
+                {profile?.contactPhone && (
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-blue-700">
+                      <Phone className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500 uppercase tracking-wider font-semibold">{t('contact.phoneLabel')}</p>
+                      <p className="font-medium text-slate-900">{profile.contactPhone}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs text-slate-500 uppercase tracking-wider font-semibold">{t('contact.phoneLabel')}</p>
-                    <p className="font-medium text-slate-900">+237 6999788704 / +237 671234567</p>
-                  </div>
-                </div>
+                )}
 
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-blue-700">
-                    <Mail className="w-5 h-5" />
+                {profile?.contactEmail && (
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-blue-700">
+                      <Mail className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500 uppercase tracking-wider font-semibold">{t('contact.emailLabel')}</p>
+                      <a href={`mailto:${profile.contactEmail}`} className="font-medium text-slate-900 hover:text-blue-700 transition-colors">
+                        {profile.contactEmail}
+                      </a>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs text-slate-500 uppercase tracking-wider font-semibold">{t('contact.emailLabel')}</p>
-                    <p className="font-medium text-slate-900">contact@housedesign.cm</p>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
 
@@ -315,18 +356,13 @@ export default function Home() {
               <p className="text-slate-600 text-sm mb-6">{t('social.description')}</p>
 
               <div className="flex flex-col gap-3">
-                <a href="#" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 hover:border-slate-300 transition-colors">
-                  <span className="font-medium">Facebook</span>
-                  <span className="text-xs text-blue-700 font-semibold">House Design CM ↗</span>
-                </a>
-                <a href="#" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 hover:border-slate-300 transition-colors">
-                  <span className="font-medium">TikTok</span>
-                  <span className="text-xs text-blue-700 font-semibold">@housedesign_cm ↗</span>
-                </a>
-                <a href="#" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 hover:border-slate-300 transition-colors">
-                  <span className="font-medium">Instagram</span>
-                  <span className="text-xs text-blue-700 font-semibold">@housedesign_structures ↗</span>
-                </a>
+                {socials.map((n) => (
+                  <a key={n.name} href={n.url as string} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-900 hover:border-slate-300 transition-colors">
+                    <span className="font-medium">{n.name}</span>
+                    <span className="text-xs text-blue-700 font-semibold">{socialLabel(n.url as string)} ↗</span>
+                  </a>
+                ))}
+                {socials.length === 0 && <p className="text-sm text-slate-500">—</p>}
               </div>
             </div>
           </div>

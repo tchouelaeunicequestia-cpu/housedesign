@@ -24,6 +24,12 @@ CREATE TABLE engineer_profile (
   "experienceYears"         integer NOT NULL,
   "completedProjectsCount"  integer NOT NULL,
   "photoUrl"                varchar,
+  "contactPhone"            varchar(200),
+  "contactEmail"            varchar(200),
+  "contactLocation"         varchar(200),
+  "facebookUrl"             varchar(300),
+  "tiktokUrl"               varchar(300),
+  "instagramUrl"            varchar(300),
   "updatedAt"               timestamp NOT NULL DEFAULT now()
 );
 
