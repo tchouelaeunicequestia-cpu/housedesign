@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { EngineerProfile } from './engineer-profile.entity';
+import { UpdateEngineerProfileDto } from './dto/update-engineer-profile.dto';
 
 @Injectable()
 export class EngineerProfileService {
@@ -27,7 +28,7 @@ export class EngineerProfileService {
     return profile;
   }
 
-  async updateProfile(updateData: Partial<EngineerProfile>): Promise<EngineerProfile> {
+  async updateProfile(updateData: UpdateEngineerProfileDto): Promise<EngineerProfile> {
     let profile = await this.profileRepository.findOne({ where: {} });
     if (!profile) {
       profile = this.profileRepository.create(updateData);

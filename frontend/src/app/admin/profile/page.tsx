@@ -19,6 +19,12 @@ export default function AdminProfilePage() {
   const [experienceYears, setExperienceYears] = useState('');
   const [completedProjectsCount, setCompletedProjectsCount] = useState('');
   const [photoUrl, setPhotoUrl] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [contactLocation, setContactLocation] = useState('');
+  const [facebookUrl, setFacebookUrl] = useState('');
+  const [tiktokUrl, setTiktokUrl] = useState('');
+  const [instagramUrl, setInstagramUrl] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -39,6 +45,12 @@ export default function AdminProfilePage() {
           setExperienceYears(res.data.experienceYears?.toString() || '');
           setCompletedProjectsCount(res.data.completedProjectsCount?.toString() || '');
           setPhotoUrl(res.data.photoUrl || '');
+          setContactPhone(res.data.contactPhone || '');
+          setContactEmail(res.data.contactEmail || '');
+          setContactLocation(res.data.contactLocation || '');
+          setFacebookUrl(res.data.facebookUrl || '');
+          setTiktokUrl(res.data.tiktokUrl || '');
+          setInstagramUrl(res.data.instagramUrl || '');
         }
       })
       .catch(() => toast.error(t('errors.loadFailed')))
@@ -78,11 +90,19 @@ export default function AdminProfilePage() {
         experienceYears: Number(experienceYears),
         completedProjectsCount: Number(completedProjectsCount),
         photoUrl,
+        // An empty box clears the value (null), so the public page hides it
+        contactPhone: contactPhone.trim() || null,
+        contactEmail: contactEmail.trim() || null,
+        contactLocation: contactLocation.trim() || null,
+        facebookUrl: facebookUrl.trim() || null,
+        tiktokUrl: tiktokUrl.trim() || null,
+        instagramUrl: instagramUrl.trim() || null,
       });
 
       toast.success(t('saveSuccess'));
-    } catch {
-      toast.error(t('errors.saveFailed'));
+    } catch (err: any) {
+      const apiMessage = err?.response?.data?.message;
+      toast.error(Array.isArray(apiMessage) ? apiMessage.join(', ') : apiMessage || t('errors.saveFailed'));
     } finally {
       setIsSaving(false);
     }
@@ -211,6 +231,78 @@ export default function AdminProfilePage() {
                   required
                   className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
+              </div>
+            </div>
+
+            <div className="pt-6 border-t border-slate-200 space-y-6">
+              <h2 className="text-sm font-bold text-slate-900">{t('fields.contactSection')}</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">{t('fields.contactPhone')}</label>
+                <input
+                  type="text"
+                  value={contactPhone}
+                  onChange={(e) => setContactPhone(e.target.value)}
+                  placeholder={t('fields.contactPhonePlaceholder')}
+                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">{t('fields.contactEmail')}</label>
+                <input
+                  type="email"
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  placeholder={t('fields.contactEmailPlaceholder')}
+                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">{t('fields.contactLocation')}</label>
+                <input
+                  type="text"
+                  value={contactLocation}
+                  onChange={(e) => setContactLocation(e.target.value)}
+                  placeholder={t('fields.contactLocationPlaceholder')}
+                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+            </div>
+
+            <div className="pt-6 border-t border-slate-200 space-y-6">
+              <h2 className="text-sm font-bold text-slate-900">{t('fields.socialSection')}</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">{t('fields.facebookUrl')}</label>
+                <input
+                  type="url"
+                  value={facebookUrl}
+                  onChange={(e) => setFacebookUrl(e.target.value)}
+                  placeholder={t('fields.urlPlaceholder')}
+                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">{t('fields.tiktokUrl')}</label>
+                <input
+                  type="url"
+                  value={tiktokUrl}
+                  onChange={(e) => setTiktokUrl(e.target.value)}
+                  placeholder={t('fields.urlPlaceholder')}
+                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">{t('fields.instagramUrl')}</label>
+                <input
+                  type="url"
+                  value={instagramUrl}
+                  onChange={(e) => setInstagramUrl(e.target.value)}
+                  placeholder={t('fields.urlPlaceholder')}
+                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
               </div>
             </div>
 
