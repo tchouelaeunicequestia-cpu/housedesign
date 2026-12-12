@@ -10,7 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ProjectService } from './project.service';
-import { ProjectDto } from './dto/project.dto';
+import { ProjectDto, UpdateProjectDto } from './dto/project.dto';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
 
@@ -46,7 +46,7 @@ export class ProjectController {
   @ApiOperation({ summary: 'Update an existing project (Admin Only)' })
   update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() projectDto: Partial<ProjectDto>,
+    @Body() projectDto: UpdateProjectDto,
   ) {
     return this.projectService.update(id, projectDto);
   }
