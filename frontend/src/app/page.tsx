@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getTranslator } from '@/lib/translations';
-import { MapPin, Phone, Mail, Calendar, ArrowRight, Building2, Wrench, ShieldCheck, Loader2 } from 'lucide-react';
+import { MapPin, Phone, Mail, Calendar, ArrowRight, Building2, Wrench, ShieldCheck, Loader2, Lock } from 'lucide-react';
 import GoogleTranslate from '@/components/GoogleTranslate';
 import api from '@/lib/api';
 import HeroVideoBackground from '@/components/HeroVideoBackground';
@@ -373,13 +373,14 @@ export default function Home() {
       <footer className="bg-slate-50 border-t border-slate-200 py-8 text-center text-xs text-slate-500">
         <p>
           {t('footer.copyright', { year: new Date().getFullYear() })}
-          {/* Hidden engineer login: looks like plain text, no visible button */}
+          {/* Discreet engineer login: a faint padlock in the footer, no label */}
           <Link
             href="/login"
             aria-label="Engineer login"
-            className="ml-1 text-slate-500 hover:text-slate-500 cursor-default select-none"
+            title=" "
+            className="ml-2 inline-flex align-middle text-slate-300 hover:text-slate-500 transition-colors"
           >
-            ·
+            <Lock className="w-3.5 h-3.5" />
           </Link>
         </p>
       </footer>
