@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -26,6 +27,10 @@ export class AssetController {
   @ApiOperation({ summary: 'Create a new marketplace asset (Admin Only)' })
   @ApiResponse({ status: 201, description: 'Asset created successfully.' })
   create(@Body() createAssetDto: CreateAssetDto) {
+    // Items added by the engineer need at least one picture (automatic AI listings go through the service)
+    if (!createAssetDto.mediaUrls || createAssetDto.mediaUrls.length === 0) {
+      throw new BadRequestException('At least one image is required.');
+    }
     return this.assetService.create(createAssetDto);
   }
 

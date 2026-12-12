@@ -291,7 +291,7 @@
       "price": "Price ($)",
       "category": "Category",
       "status": "Listing Status",
-      "images": "Listing Images / Renders (Batch)",
+      "images": "Listing Images / Renders (Batch) *",
       "documents": "Blueprints / Specs (PDF/DOC)",
       "submitting": "Uploading & Creating...",
       "submitButton": "Publish Asset",
