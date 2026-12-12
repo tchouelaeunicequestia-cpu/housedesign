@@ -33,6 +33,13 @@ CREATE TABLE engineer_profile (
   "updatedAt"               timestamp NOT NULL DEFAULT now()
 );
 
+CREATE TABLE hero_video (
+  id             serial PRIMARY KEY,
+  url            varchar(300) NOT NULL,
+  "originalName" varchar(200),
+  "createdAt"    timestamp NOT NULL DEFAULT now()
+);
+
 CREATE TABLE project (
   id           serial PRIMARY KEY,
   title        varchar NOT NULL,

@@ -138,6 +138,7 @@
     "actions": {
       "manageProfile": "Manage Profile",
       "manageMarketplace": "Manage Marketplace",
+      "manageVideos": "Background Videos",
       "signOut": "Sign Out"
     },
     "searchPlaceholder": "Search projects...",
@@ -206,6 +207,28 @@
     "confirmDelete": "Are you sure you want to delete \"{title}\"?",
     "deleteSuccess": "Project deleted successfully",
     "deleteError": "Error deleting project record."
+  },
+  "AdminVideosPage": {
+    "title": "Home Page Background Videos",
+    "subtitle": "These videos play in the four panels behind the home page title. Use at least 5 short clips (a few seconds to 30 seconds); 12 or more is better.",
+    "backToDashboard": "Back to Dashboard",
+    "loading": "Loading videos...",
+    "upload": "Upload videos",
+    "uploading": "Uploading...",
+    "hint": "MP4 or WebM, up to 40 MB each, at most 30 videos. Compress long clips first.",
+    "count": "{count} video(s)",
+    "empty": "No video yet. The home page shows its plain background until you add some.",
+    "delete": "Delete",
+    "confirmDelete": "Delete this video?",
+    "uploadSuccess": "Video uploaded.",
+    "deleteSuccess": "Video deleted.",
+    "errors": {
+      "loadFailed": "Failed to load videos",
+      "uploadFailed": "Upload failed",
+      "deleteFailed": "Could not delete the video",
+      "tooBig": "is larger than 40 MB",
+      "wrongType": "must be an MP4 or WebM file"
+    }
   },
   "AdminProfilePage": {
     "title": "Manage Engineer Profile",
