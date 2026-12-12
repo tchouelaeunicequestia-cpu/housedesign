@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { getTranslator } from '@/lib/translations';
-import { LogOut, LayoutDashboard, Search, Filter, ShoppingBag, User, Calendar, FolderKanban } from 'lucide-react';
+import { LogOut, LayoutDashboard, Search, Filter, ShoppingBag, User, Calendar, FolderKanban, Film } from 'lucide-react';
 import GoogleTranslate from '@/components/GoogleTranslate';
 import ProjectForm from '@/components/ProjectForm';
 import ProjectCard from '@/components/ProjectCard';
@@ -102,6 +102,13 @@ export default function AdminDashboard() {
             >
               <ShoppingBag className="w-4 h-4 text-slate-900" />
               <span>{t('actions.manageMarketplace')}</span>
+            </Link>
+            <Link
+              href="/admin/videos"
+              className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 rounded-xl text-sm font-medium text-white transition-colors shadow-sm"
+            >
+              <Film className="w-4 h-4 text-slate-900" />
+              <span>{t('actions.manageVideos')}</span>
             </Link>
             <button
               onClick={handleLogout}

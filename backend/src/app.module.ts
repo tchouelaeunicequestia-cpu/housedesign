@@ -17,6 +17,7 @@ import { MediaModule } from './media/media.module';
 import { ProjectModule } from './project/project.module';
 import { UserModule } from './user/user.module';
 import { AiAgentModule } from './ai-agent/ai-agent.module';
+import { HeroVideoModule } from './hero-video/hero-video.module';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { AiAgentModule } from './ai-agent/ai-agent.module';
     EngineerProfileModule,
     AppointmentModule,
     AiAgentModule,
+    HeroVideoModule,
   ],
   controllers: [AppController], 
   providers: [AppService],       
