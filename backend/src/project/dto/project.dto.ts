@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { IsString, IsNotEmpty, IsOptional } from 'class-validator';
 
 export class ProjectDto {
@@ -27,13 +27,16 @@ export class ProjectDto {
   @IsOptional()
   status?: string;
 
-  @ApiPropertyOptional({ description: 'Project image URL', example: '/uploads/villa.jpg' })
+  @ApiProperty({ description: 'Project image URL (required)', example: '/uploads/villa.jpg' })
   @IsString()
-  @IsOptional()
-  imageUrl?: string;
+  @IsNotEmpty({ message: 'A project image is required.' })
+  imageUrl!: string;
 
-  @ApiPropertyOptional({ description: 'Project video URL', example: '/uploads/walkthrough.mp4' })
+  @ApiProperty({ description: 'Project video URL (required)', example: '/uploads/walkthrough.mp4' })
   @IsString()
-  @IsOptional()
-  videoUrl?: string;
+  @IsNotEmpty({ message: 'A project video is required.' })
+  videoUrl!: string;
 }
+
+// Editing: every field is optional, but image and video may not be blanked
+export class UpdateProjectDto extends PartialType(ProjectDto) {}

@@ -69,8 +69,11 @@ export default function ProjectForm({ editingProject, onSuccess, onCancel }: Pro
       }));
 
       toast.success(`${type === 'image' ? 'Image' : 'Video'} uploaded successfully!`);
-    } catch (error) {
-      toast.error(`Failed to upload ${type}. Please verify access.`);
+    } catch (error: any) {
+      const status = error?.response?.status;
+      const apiMessage = error?.response?.data?.message;
+      const detail = Array.isArray(apiMessage) ? apiMessage.join(', ') : apiMessage;
+      toast.error(`Failed to upload ${type}${status ? ` (${status})` : ''}: ${detail || 'please check your connection and login.'}`);
     } finally {
       setter(false);
     }
@@ -78,6 +81,18 @@ export default function ProjectForm({ editingProject, onSuccess, onCancel }: Pro
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isUploadingImage || isUploadingVideo) {
+      toast.error('Please wait for the upload to finish.');
+      return;
+    }
+    if (!formData.imageUrl.trim()) {
+      toast.error('A project image is required. Upload one before saving.');
+      return;
+    }
+    if (!formData.videoUrl.trim()) {
+      toast.error('A project video is required. Upload one before saving.');
+      return;
+    }
     setIsSubmitting(true);
 
     try {
@@ -100,8 +115,9 @@ export default function ProjectForm({ editingProject, onSuccess, onCancel }: Pro
       if (onSuccess) {
         onSuccess();
       }
-    } catch (error) {
-      toast.error(t('error'));
+    } catch (error: any) {
+      const apiMessage = error?.response?.data?.message;
+      toast.error(Array.isArray(apiMessage) ? apiMessage.join(', ') : apiMessage || t('error'));
     } finally {
       setIsSubmitting(false);
     }
@@ -177,11 +193,12 @@ export default function ProjectForm({ editingProject, onSuccess, onCancel }: Pro
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">{t('imageLabel')}</label>
+            <label className="block text-xs font-medium text-slate-700 mb-1">{t('imageLabel')} *</label>
             <div className="flex gap-2">
               <input
                 type="text"
                 name="imageUrl"
+                required
                 value={formData.imageUrl}
                 onChange={handleChange}
                 placeholder="/uploads/image.jpg"
@@ -197,11 +214,12 @@ export default function ProjectForm({ editingProject, onSuccess, onCancel }: Pro
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">{t('videoLabel')}</label>
+          <label className="block text-xs font-medium text-slate-700 mb-1">{t('videoLabel')} *</label>
           <div className="flex gap-2">
             <input
               type="text"
               name="videoUrl"
+              required
               value={formData.videoUrl}
               onChange={handleChange}
               placeholder="/uploads/walkthrough.mp4 or external link"

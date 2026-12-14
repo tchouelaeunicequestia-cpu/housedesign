@@ -45,6 +45,7 @@ export default function AdminMarketplacePage() {
 
   // Form State
   const [editingAssetId, setEditingAssetId] = useState<string | null>(null);
+  const [editingHasImages, setEditingHasImages] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
@@ -90,6 +91,7 @@ export default function AdminMarketplacePage() {
 
   const handleStartEdit = (asset: any) => {
     setEditingAssetId(asset.id);
+    setEditingHasImages((asset.mediaUrls?.length || 0) > 0);
     setTitle(asset.title || '');
     setDescription(asset.description || '');
     setPrice(asset.price?.toString() || '');
@@ -103,6 +105,7 @@ export default function AdminMarketplacePage() {
 
   const handleCancelEdit = () => {
     setEditingAssetId(null);
+    setEditingHasImages(false);
     setTitle('');
     setDescription('');
     setPrice('');
@@ -120,6 +123,11 @@ export default function AdminMarketplacePage() {
 
     if ((latitude.trim() !== '' || longitude.trim() !== '') && (pinLat === null || pinLng === null)) {
       toast.error(t('form.locationInvalid'));
+      return;
+    }
+    // At least one picture is required (when editing, the existing pictures count)
+    if (!(imageFiles && imageFiles.length > 0) && !(editingAssetId && editingHasImages)) {
+      toast.error('Please add at least one image.');
       return;
     }
     setIsSubmitting(true);
@@ -502,6 +510,7 @@ export default function AdminMarketplacePage() {
                       type="file"
                       multiple
                       accept="image/*"
+                      required={!(editingAssetId && editingHasImages)}
                       onChange={(e) => setImageFiles(e.target.files)}
                       className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-800 hover:file:bg-slate-200 cursor-pointer"
                     />

@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Project } from './project.entity';
-import { ProjectDto } from './dto/project.dto';
+import { ProjectDto, UpdateProjectDto } from './dto/project.dto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -40,7 +40,7 @@ export class ProjectService {
     return project;
   }
 
-  async update(id: number, projectDto: Partial<ProjectDto>): Promise<Project> {
+  async update(id: number, projectDto: UpdateProjectDto): Promise<Project> {
     const project = await this.projectRepository.findOne({ where: { id } });
     if (!project) {
       throw new NotFoundException(`Project with ID ${id} not found`);
